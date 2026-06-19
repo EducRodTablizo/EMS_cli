@@ -3,7 +3,7 @@ version: '3.9'
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: ems_postgres
+    container_name: ems_clipostgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ems_user

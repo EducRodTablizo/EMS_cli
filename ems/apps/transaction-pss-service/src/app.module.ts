@@ -1,8 +1,7 @@
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 4. AUDIT LOG SERVICE — AppModule
+// 2. Transaction service module: handles transaction lifecycle, PSS queue management, and reference data caching
 // ─────────────────────────────────────────────────────────────────────────────
-
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -58,3 +57,4 @@ import { TransactionController } from './controllers/transaction.controller';
   exports: [TransactionService],
 })
 export class TransactionPssAppModule {}
+
