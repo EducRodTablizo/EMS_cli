@@ -3,32 +3,58 @@
 // 4. AUDIT LOG SERVICE — AppModule
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { HttpModule } from '@nestjs/axios';
-import { AuditEvent } from './audit-log-service/src/entities/audit-event.entity';
-import { AuditDispatchQueue } from './audit-log-service/src/entities/audit-dispatch-queue.entity';
-import { AuditLogService } from './audit-log-service/src/modules/audit-log.service';
+import { ScheduleModule } from '@nestjs/schedule';
+
+import { Transaction } from './entities/transaction.entity';
+import { PssQueue } from './entities/pss-queue.entity';
+import { PssReferenceCache } from './entities/pss-reference-cache.entity';
+import { TransactionService } from './modules/transaction.service';
+import { PssQueueService } from './modules/pss-queue.service';
+import { PssReferenceCacheService } from './modules/pss-reference-cache.service';
+import { TransactionController } from './controllers/transaction.controller';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
-    HttpModule,
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '../../.env',
+    }),
+
+    // ── TypeORM ───────────────────────────────────────────────────────────
     TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
       useFactory: (cfg: ConfigService) => ({
         type: 'postgres',
-        host: cfg.get('DB_HOST'),
+        host: cfg.getOrThrow<string>('DB_HOST'),
         port: cfg.get<number>('DB_PORT', 5432),
-        username: cfg.get('DB_USER'),
-        password: cfg.get('DB_PASS'),
-        database: cfg.get('DB_NAME', 'ems'),
-        entities: [AuditEvent, AuditDispatchQueue],
+        username: cfg.getOrThrow<string>('DB_USER'),
+        password: cfg.getOrThrow<string>('DB_PASS'),
+        database: cfg.get<string>('DB_NAME', 'ems'),
+        entities: [Transaction, PssQueue, PssReferenceCache],
         synchronize: false,
-        migrationsRun: true,
+        migrationsRun: false,
+        logging: cfg.get('NODE_ENV') !== 'production',
+        ssl: cfg.get('NODE_ENV') === 'production'
+          ? { rejectUnauthorized: false }
+          : false,
+        extra: { max: 15, idleTimeoutMillis: 30000 },
       }),
       inject: [ConfigService],
     }),
-    TypeOrmModule.forFeature([AuditEvent, AuditDispatchQueue]),
+
+    TypeOrmModule.forFeature([Transaction, PssQueue, PssReferenceCache]),
+
+    HttpModule,
+
+    // For @Cron() retry dispatcher and PSS reference refresh
+    ScheduleModule.forRoot(),
   ],
-  providers: [AuditLogService],
-  exports: [AuditLogService],
+  controllers: [TransactionController],
+  providers: [TransactionService, PssQueueService, PssReferenceCacheService],
+  exports: [TransactionService],
 })
-export class AuditLogAppModule {}
+export class TransactionPssAppModule {}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "apps/api-gateway/src",
+  "monorepo": true,
+  "root": "apps/api-gateway",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "webpack": false,
+    "tsConfigPath": "apps/api-gateway/tsconfig.app.json"
+  },
+  "projects": {
+    "api-gateway": {
+      "type": "application",
+      "root": "apps/api-gateway",
+      "entryFile": "main",
+      "sourceRoot": "apps/api-gateway/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/api-gateway/tsconfig.app.json"
+      }
+    },
+    "transaction-pss-service": {
+      "type": "application",
+      "root": "apps/transaction-pss-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/transaction-pss-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/transaction-pss-service/tsconfig.app.json"
+      }
+    },
+    "time-tracking-sla-service": {
+      "type": "application",
+      "root": "apps/time-tracking-sla-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/time-tracking-sla-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/time-tracking-sla-service/tsconfig.app.json"
+      }
+    },
+    "audit-log-service": {
+      "type": "application",
+      "root": "apps/audit-log-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/audit-log-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/audit-log-service/tsconfig.app.json"
+      }
+    }
+  }
+}
